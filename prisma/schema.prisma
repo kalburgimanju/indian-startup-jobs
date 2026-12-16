@@ -1,0 +1,52 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Job {
+  id          String   @id @default(cuid())
+  title       String
+  company     String
+  description String   @db.Text
+  location    String
+  salary      String
+  applyLink   String
+  source      String   @default("manual")
+  tags        String[]
+  isRemote    Boolean  @default(false)
+  isActive    Boolean  @default(true)
+  postedAt    DateTime @default(now())
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@unique([title, company])
+  @@index([location])
+  @@index([isActive])
+  @@index([postedAt])
+}
+
+model TelegramConfig {
+  id        String   @id @default(cuid())
+  botToken  String
+  chatId    String
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model JobPostLog {
+  id        String   @id @default(cuid())
+  jobId     String
+  status    String   // "success" | "failed"
+  message   String?
+  postedAt  DateTime @default(now())
+
+  @@index([jobId])
+}
